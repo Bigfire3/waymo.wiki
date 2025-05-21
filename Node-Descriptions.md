@@ -111,9 +111,13 @@ This package consists of several ROS2 nodes that work together:
 ### `gui_debug_node` ([View Code](/waymo/gui_debug_node.py))
 
 * **Functionality:**
-  * Subscribes to annotated image (`/lane/image_annotated`) and robot state (`/robot/state`).
-  * Displays the annotated camera image in an OpenCV window.
-  * Prints changes in the robot's state (including `PASSING_OBSTACLE`) to the console.
+  * Subscribes to several debug images, which are being published by the corresponding nodes.
+    * Used topics begin with `/debug/cam`.
+    * Debug images are being utilized to create a debug canvas with all the debug images.
+  * Subscribes to robot state (`/robot/state`).
+  * Subscribes to keyboard handler command (`/keyboard_command`)
+  * Displays the debug canva in an OpenCV window, if toggled by the keyboard command.
+  * Logs changes in the robot's state to the console.
   * Primarily serves for debugging and visualization.
 * **Dependencies:** OpenCV, cv_bridge.
 
@@ -121,15 +125,21 @@ This package consists of several ROS2 nodes that work together:
 
 * **Functionality:**
   * Listens for keyboard input in its terminal (requires interactive TTY).
-  * Detects the 's' key press.
-  * Publishes a `"toggle_pause"` message (`std_msgs/String`, Reliable QoS) on the `/keyboard_command` topic.
+  * Detects the 's' and 'd' key press.
+  * Publishes a `"toggle_pause"` or `"toggle_debug_canvas"` message (`std_msgs/String`, Reliable QoS) on the `/keyboard_command` topic.
   * Used to remotely toggle pause/resume for the `state_manager_node`.
   * Restores terminal settings on exit.
 
 * **Usage:**
   * **Important:** Must be run manually in a **separate, interactive terminal**
-  * In the new terminal, source your workspace: `source install/setup.bash` (or `.zsh`).
-  * Run the node: `ros2 run waymo keyboard_handler_node`
+  * In the new terminal, run the following commands: 
+    ```bash
+    cd ~/ros2_ws/src/waymo
+    chmod +x run_keyboard_handler_node.bash
+    source install/setup.bash
+    ./run_keyboard_handler_node.bash
+    ```
   * Ensure the terminal running the node has keyboard focus.
-  * Press `s` to toggle the pause state (`MANUAL_PAUSE` <-> `FOLLOW_LANE`).
+  * Press `s` to toggle the pause state (`MANUAL_PAUSE` <-> previous state).
+  * Press `d` to toggle the debug canvas.
   * Press `Ctrl+C` in the handler's terminal to stop it cleanly.
