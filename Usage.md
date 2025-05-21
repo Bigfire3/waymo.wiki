@@ -2,6 +2,7 @@
 
 1. **ROS2 Humble:** Ensure ROS2 Humble is installed.
     * [Ubuntu Installation Guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+    * [MacOS Silicon Installation Guide](https://medium.com/@shubhjain_007/installing-ros2-humble-gazebo-on-mac-m1-m2-m3-silicon-853e0737dcc8) (Gazebo can be ignored)
 
 2. **Colcon:** Install the build tool Colcon.
 
@@ -18,7 +19,11 @@
         sudo apt install ros-humble-cv-bridge python3-opencv python3-scipy python3-numpy
         ```
 
-    * Alternatively, use pip within your environment (e.g., Conda): `pip install numpy scipy opencv-python` (cv_bridge usually comes with ROS).
+    * Alternatively, use conda within your environment (e.g. on macOS): `
+      
+        ```bash
+        conda install numpy scipy opencv-python
+        ```
 
 ---
 
@@ -63,7 +68,20 @@
 
 ### Running the Package
 
-The nodes can be most easily started together using the provided launch file:
+The package includes several scripts that automate the build process and launch of `waymo`.
+There is a script for bash, zsh and conda environment.
+
+Here are the commands for bash:
+
+    ```bash
+    cd ~/ros2_ws/src/waymo
+    chmod +x run_waymo.bash
+    ./run_waymo.bash
+    ```
+
+    *`(Paths in the script might need adjustment, e.g., the path to the workspace `cd ~/ros2_ws` and the source commands)`*
+
+The nodes also can be easily started together using the provided launch file:
 
 1. **Source the workspace** (if not already done):
 
@@ -79,51 +97,17 @@ The nodes can be most easily started together using the provided launch file:
 
     This will start `lane_detection_node`, `obstacle_detection_node`, `passing_obstacle_node`, `traffic_light_detection_node`, `sign_detection_node`, `parking_node`, `state_manager_node`, and `gui_debug_node`.
 
-#### Alternative: Shell Script
-
-The package also includes several scripts that automate the build process and launch of `waymo`.
-There is a script for bash, zsh and conda environment.
-
-Here are the steps for bash:
-
-1. Ensure the script is executable:
-
-    ```bash
-    cd ~/ros2_ws/src/waymo
-    chmod +x run_waymo.bash
-    ```
-
-2. Run the script:
-
-    ```bash
-    ./run_waymo.bash
-    ```
-
-    *`(Paths in the script might need adjustment, e.g., the path to the workspace cd ~/ros2_ws and the source command)`*
-
 ### Running the Keyboard Handler Node (Manual Pause & Debug Toggle)
 
 The `keyboard_handler_node` allows you to manually pause/resume the robot's operation and toggle the debug image canvas.
 
 * **Important:** This node must be run in a **separate, interactive terminal**.
-* In the new terminal, source your workspace:
-  * For bash:
-
-    ```bash
-    source ~/ros2_ws/install/setup.bash
-    ```
-
-  * For zsh:
-  
-    ```bash
-    source ~/ros2_ws/install/setup.zsh
-    ```
-
-* Run the node using the provided script (recommended):
+* In the new terminal, run the following commands:
 
     ```bash
     cd ~/ros2_ws/src/waymo
-    chmod +x run_keyboard_handler_node.zsh
+    source ~/ros2_ws/install/serup.bash
+    chmod +x run_keyboard_handler_node.bash
     ./run_keyboard_handler_node.bash
     ```
 
