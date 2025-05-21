@@ -62,7 +62,7 @@
     source ~/ros2_ws/install/setup.bash
     ```
 
-    *`Add this command to your .bashrc (or .zshrc) to avoid running it manually every time.`*
+   *`Add this command to your .bashrc (or .zshrc) to avoid running it manually every time.`*
 
 ---
 
@@ -79,7 +79,7 @@ Here are the commands for bash:
     ./run_waymo.bash
     ```
 
-    *`(Paths in the script might need adjustment, e.g., the path to the workspace `cd ~/ros2_ws` and the source commands)`*
+   *`(Paths in the script might need adjustment, e.g., the path to the workspace `cd ~/ros2_ws` and the source commands)`*
 
 The nodes also can be easily started together using the provided launch file:
 
