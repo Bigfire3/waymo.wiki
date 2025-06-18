@@ -1,6 +1,6 @@
 This package consists of several ROS2 nodes that work together:
 
-### `lane_detection_node` ([View Code](/waymo/lane_detection_node.py))
+### `lane_detection_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/lane_detection_node.py))
 
 * **Functionality:**
 
@@ -14,7 +14,7 @@ This package consists of several ROS2 nodes that work together:
 
 * **Dependencies:** OpenCV, NumPy, cv_bridge.
 
-### `obstacle_detection_node` ([View Code](/waymo/obstacle_detection_node.py))
+### `obstacle_detection_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/obstacle_detection_node.py))
 
 * **Functionality:**
   * Subscribes to laser scan data (`/scan` - `sensor_msgs/LaserScan`).
@@ -23,7 +23,7 @@ This package consists of several ROS2 nodes that work together:
   * Publishes obstacle status (`/obstacle/blocked` - `std_msgs/Bool`).
 * **Dependencies:** -
 
-### `passing_obstacle_node` ([View Code](/waymo/passing_obstacle_node.py))
+### `passing_obstacle_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/passing_obstacle_node.py))
 
 * **Functionality:**
   * Handles the automated obstacle passing maneuver.
@@ -37,7 +37,7 @@ This package consists of several ROS2 nodes that work together:
   * Publishes a signal upon completion (`/obstacle/passed` - `std_msgs/Bool`) to notify `state_manager_node`.
 * **Dependencies:** NumPy, SciPy (for quaternion conversion).
 
-### `traffic_light_detection_node` ([View Code](/waymo/traffic_light_detection_node.py))
+### `traffic_light_detection_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/traffic_light_detection_node.py))
 
 * **Functionality:**
   * Subscribes to raw image data (`/image_raw/compressed` - QoS: Best Effort).
@@ -48,7 +48,7 @@ This package consists of several ROS2 nodes that work together:
   * Includes optional OpenCV debug windows (`show_debug_windows` flag in code).
 * **Dependencies:** OpenCV, NumPy.
 
-### `sign_detection_node` ([View Code](/waymo/sign_detection_node.py))
+### `sign_detection_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/sign_detection_node.py))
 
 * **Functionality:**
   * Subscribes to raw image data (`/image_raw/compressed`).
@@ -60,7 +60,7 @@ This package consists of several ROS2 nodes that work together:
     * `/debug/cam/binary_sign` (CompressedImage): Shows the binarized image used for sign detection.
 * **Dependencies:** OpenCV, NumPy, cv_bridge.
 
-### `parking_node` ([View Code](/waymo/parking_node.py))
+### `parking_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/parking_node.py))
 
 * **Functionality:**
   * Manages the automated parking and unparking maneuver.
@@ -87,7 +87,7 @@ This package consists of several ROS2 nodes that work together:
   * Publishes a `std_msgs/Bool` message on `/parking/finished` topic (True when the full maneuver is completed or aborted after max attempts).
   * **Dependencies:** NumPy, SciPy (for quaternion to Euler conversion).
 
-### `gui_debug_node` ([View Code](/waymo/gui_debug_node.py))
+### `gui_debug_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/gui_debug_node.py))
 
 * **Functionality:**
   * Subscribes to several debug images, which are being published by the corresponding nodes.
@@ -100,7 +100,7 @@ This package consists of several ROS2 nodes that work together:
   * Primarily serves for debugging and visualization.
 * **Dependencies:** OpenCV, cv_bridge.
 
-### `keyboard_handler_node`([View Code](/waymo/keyboard_handler_node.py))
+### `keyboard_handler_node`([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/keyboard_handler_node.py))
 
 * **Functionality:**
   * Listens for keyboard input in its terminal (requires interactive TTY).
@@ -123,7 +123,7 @@ This package consists of several ROS2 nodes that work together:
   * Press `d` to toggle the debug canvas.
   * Press `Ctrl+C` in the handler's terminal to stop it cleanly.
 
-### `speed_governor_node` ([View Code](/waymo/speed_governor_node.py))
+### `speed_governor_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/speed_governor_node.py))
 
 * **Functionality:**
     * Dynamically adjusts the robot's driving speed to ensure safer and smoother behavior.
@@ -135,7 +135,7 @@ This package consists of several ROS2 nodes that work together:
     * Publishes the recommended speed on `/robot/recommended_speed` (`std_msgs/Float64`).
 * **Dependencies:** NumPy.
 
-### `intersection_handling_node` ([View Code](/waymo/intersection_handling_node.py))
+### `intersection_handling_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/intersection_handling_node.py))
 
 * **Functionality:**
     * Executes complex maneuvers at intersections (driving straight, turning left/right).
@@ -153,7 +153,7 @@ This package consists of several ROS2 nodes that work together:
     * Publishes a signal upon completion of the maneuver (`/intersection/finished` - `std_msgs/Bool`) to notify the `state_manager_node`.
 * **Dependencies:** NumPy, SciPy (for quaternion conversion).
 
-### `state_manager_node` ([View Code](/waymo/state_manager_node.py))
+### `state_manager_node` ([View Code](https://github.com/Bigfire3/waymo/blob/main/waymo/state_manager_node.py))
 
 * **Functionality:**
     * Acts as the robot's central state machine. Key states include: `STATE_STOPPED_AT_TRAFFIC_LIGHT`, `STATE_FOLLOW_LANE`, `STATE_STOPPED_AT_OBSTACLE`, `STATE_PASSING_OBSTACLE`, `STATE_PARKING`, **`STATE_INTERSECTION_DRIVING_STRAIGHT`**, **`STATE_INTERSECTION_TURNING_RIGHT`**, **`STATE_INTERSECTION_TURNING_LEFT`**, and `MANUAL_PAUSE_STATE`.
