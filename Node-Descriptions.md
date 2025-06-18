@@ -87,27 +87,6 @@ This package consists of several ROS2 nodes that work together:
   * Publishes a `std_msgs/Bool` message on `/parking/finished` topic (True when the full maneuver is completed or aborted after max attempts).
   * **Dependencies:** NumPy, SciPy (for quaternion to Euler conversion).
 
-### `state_manager_node` ([View Code](/waymo/state_manager_node.py))
-
-* **Functionality:**
-  * Acts as the main state machine. Key states include: `STATE_STOPPED_AT_TRAFFIC_LIGHT`, `STATE_FOLLOW_LANE`, `STATE_STOPPED_AT_OBSTACLE`, `STATE_PASSING_OBSTACLE`, `STATE_STOPPED_AT_TRAFFIC_LIGHT`, `STATE_PARKING`, `MANUAL_PAUSE_STATE`.
-  * Starts in the `STATE_STOPPED_AT_TRAFFIC_LIGHT` state.
-  * Subscribes to:
-    * Obstacle status (`/obstacle/blocked` - Bool, QoS: Best Effort).
-    * Lane offset (`/lane/center_offset` - Float64, QoS: Best Effort).
-    * Obstacle passed signal (`/obstacle/passed` - Bool, QoS: Reliable).
-    * Traffic light status (`/traffic_light` - Bool, QoS: Reliable).
-    * Keyboard commands (`/keyboard_command` - String, QoS: Reliable).
-    * Sign detection (`/sign` - String, QoS: Reliable).
-    * Parking finished signal (`/parking/finished`- Bool, QoS: Reliable).
-  * Determines the robot's current operational state based on inputs and internal logic.
-  * **Initial Traffic Light Check:** Waits in `STATE_STOPPED_AT_TRAFFIC_LIGHT` until the `/traffic_light` topic sends `True` (indicating the configured stop-color is *not* detected). Once `True` is received, the initial traffic light check is considered done (subscription is destroyed).
-  * **Manual Pause:** Handles the `toggle_pause` command from `/keyboard_command` to enter/exit the `MANUAL_PAUSE` state. Stops the robot immediately upon pausing. Transitions directly to the previous state upon resuming.
-  * Publishes the current state (`/robot/state` - String, QoS: Reliable).
-  * Sends velocity commands (`/cmd_vel` - `geometry_msgs/Twist`) based on state (e.g., lane following uses P-control on offset with a 200Hz timer).
-  * Relinquishes control of `/cmd_vel` during the `PASSING_OBSTACLE` state.
-* **Dependencies:** NumPy.
-
 ### `gui_debug_node` ([View Code](/waymo/gui_debug_node.py))
 
 * **Functionality:**
@@ -143,3 +122,55 @@ This package consists of several ROS2 nodes that work together:
   * Press `s` to toggle the pause state (`MANUAL_PAUSE` <-> previous state).
   * Press `d` to toggle the debug canvas.
   * Press `Ctrl+C` in the handler's terminal to stop it cleanly.
+
+### `speed_governor_node` ([View Code](/waymo/speed_governor_node.py))
+
+* **Functionality:**
+    * Dynamically adjusts the robot's driving speed to ensure safer and smoother behavior.
+    * Subscribes to the lane offset (`/lane/center_offset` - `std_msgs/Float64`) and lane curvature (`/lane/curvature` - `std_msgs/Float64`).
+    * Calculates a recommended speed based on the lateral distance from the lane center. The speed is reduced the further the robot deviates from the center.
+    * The speed reduction is only applied if the offset exceeds a threshold (`center_offset_threshold`).
+    * The resulting speed is kept between a minimum (`min_speed`) and maximum (`max_straight_speed`) speed.
+    * **Note:** The `curvature` value is currently subscribed to but not yet used in the calculation logic.
+    * Publishes the recommended speed on `/robot/recommended_speed` (`std_msgs/Float64`).
+* **Dependencies:** NumPy.
+
+### `intersection_handling_node` ([View Code](/waymo/intersection_handling_node.py))
+
+* **Functionality:**
+    * Executes complex maneuvers at intersections (driving straight, turning left/right).
+    * Is activated by the `state_manager_node` as soon as an intersection state (`INTERSEC_...`) is entered.
+    * Takes exclusive control of `/cmd_vel` during the maneuver.
+    * Subscribes to:
+        * `/odom` (`nav_msgs/Odometry`): For precise control of traveled distances and rotations.
+        * `/scan` (`sensor_msgs/LaserScan`): To detect a side reference object (e.g., a sign post) and determine the exact starting point of the maneuver.
+        * `/robot/state` (`std_msgs/String`): To react to activation by the State Manager.
+        * `/lane/center_offset` (`std_msgs/Float32`): To actively follow the lane during the approach phase (`DRIVING_TO_SIDE_SIGN_REFERENCE`) instead of driving blindly straight.
+    * Executes a multi-phase sequence:
+        1.  **`DRIVING_TO_SIDE_SIGN_REFERENCE`**: Drives towards the intersection at `approach_speed` and uses the `center_offset` for steering correction.
+        2.  **`WAITING_AT_REFERENCE_POINT`**: Stops briefly after the laser reference has been detected.
+        3.  **`EXECUTING...MANEUVER`**: Executes the actual movement (driving straight or turning) based on odometry data.
+    * Publishes a signal upon completion of the maneuver (`/intersection/finished` - `std_msgs/Bool`) to notify the `state_manager_node`.
+* **Dependencies:** NumPy, SciPy (for quaternion conversion).
+
+### `state_manager_node` ([View Code](/waymo/state_manager_node.py))
+
+* **Functionality:**
+    * Acts as the robot's central state machine. Key states include: `STATE_STOPPED_AT_TRAFFIC_LIGHT`, `STATE_FOLLOW_LANE`, `STATE_STOPPED_AT_OBSTACLE`, `STATE_PASSING_OBSTACLE`, `STATE_PARKING`, **`STATE_INTERSECTION_DRIVING_STRAIGHT`**, **`STATE_INTERSECTION_TURNING_RIGHT`**, **`STATE_INTERSECTION_TURNING_LEFT`**, and `MANUAL_PAUSE_STATE`.
+    * Starts in the `STATE_STOPPED_AT_TRAFFIC_LIGHT` state.
+    * Subscribes to:
+        * Obstacle status (`/obstacle/blocked` - Bool).
+        * Lane offset (`/lane/center_offset` - Float64).
+        * **Recommended speed (`/robot/recommended_speed` - Float64) from the `speed_governor_node`.**
+        * Signal for a passed obstacle (`/obstacle/passed` - Bool).
+        * Traffic light status (`/traffic_light` - Bool).
+        * Keyboard commands (`/keyboard_command` - String).
+        * Sign detection (`/sign` - String).
+        * Signal for a finished parking maneuver (`/parking/finished`- Bool).
+        * **Signal for a finished intersection maneuver (`/intersection/finished` - Bool).**
+    * Determines the current operational state based on inputs and internal logic.
+    * **Traffic Light Check:** Waits in `STATE_STOPPED_AT_TRAFFIC_LIGHT` at the beginning until the traffic light reports "green" (`/traffic_light` sends `True`), then destroys the subscription.
+    * **Lane Following:** In the `STATE_FOLLOW_LANE`, the State Manager uses a P-controller on the `center_offset` for steering and **uses the dynamic speed from the `speed_governor_node`**.
+    * **Maneuver Control:** Relinquishes control of `/cmd_vel` while the `PASSING_OBSTACLE`, `PARKING`, or one of the `INTERSECTION_...` states are active, and waits for the respective `.../finished` signal.
+    * Publishes the current state on `/robot/state` (`std_msgs/String`).
+* **Dependencies:** NumPy.
